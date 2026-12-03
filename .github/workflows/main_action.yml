@@ -37,12 +37,12 @@ jobs:
       matrix:
         # The floor is 8.4, for the constructs the codebase uses outright:
         # `new Reader()->parse()` without wrapping parentheses, and typed class
-        # constants. 8.5 is the other end of the supported range.
+        # constants. 8.6 is the other end of the supported range.
         #
         # There is no framework axis any more. That was the second dimension of
         # this matrix and the reason a cell could fail at `composer update`
         # before a test ran (docs/decisions/0005-php-and-laravel-floor.md).
-        php: [ '8.4', '8.5' ]
+        php: [ '8.4', '8.5', '8.6' ]
 
     name: PHP ${{ matrix.php }}
 
