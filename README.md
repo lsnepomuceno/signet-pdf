@@ -13,7 +13,7 @@
 </p>
 
 <p align="center">
-  <img alt="PHP" src="https://img.shields.io/badge/php-8.4.1%20%E2%80%93%208.5-777bb4?style=flat-square&logo=php&logoColor=white">
+  <img alt="PHP" src="https://img.shields.io/badge/php-8.4.1%20%E2%80%93%208.6-777bb4?style=flat-square&logo=php&logoColor=white">
   <img alt="PAdES" src="https://img.shields.io/badge/pades-b--b%20%E2%80%93%20b--lta-1f7a3d?style=flat-square">
   <img alt="PHPStan" src="https://img.shields.io/badge/phpstan-level%20max-2a2a2a?style=flat-square">
   <img alt="Type coverage" src="https://img.shields.io/badge/type%20coverage-100%25-1f7a3d?style=flat-square">
@@ -157,7 +157,7 @@ lines are archived at [/v2/](https://lsnepomuceno.github.io/signet-pdf/v2/) and
 
 | Package | PHP | Notes |
 |---|---|---|
-| **^3** | 8.4.1 – 8.5 | the current line, and what this page documents |
+| **^3** | 8.4.1 – 8.6 | the current line, and what this page documents |
 | **^2** | 8.4.1 – 8.5 | the previous line; [UPGRADE.md](UPGRADE.md) is the path across |
 | **^1** | 8.4.1 – 8.5 | archived; upgrading crosses 2.x first |
 

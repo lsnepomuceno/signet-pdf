@@ -18,6 +18,13 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+
+- **PHP 8.6 is supported.** The constraint is now `>=8.4.1 <8.7`, and CI runs
+  the suite on 8.4, 8.5 and 8.6. Nothing in `src/` changes: on PHP 8.6.0 the
+  suite passes with no deprecation, and the only failures are the tests that
+  need `pyhanko`, `verapdf` or `imagick` on the machine, which CI provides.
+
 ### Fixed
 
 - **PHPStan 2.3 no longer fails the build.** It reads the in-place scaling of

@@ -37,7 +37,7 @@
         "security": "https://github.com/lsnepomuceno/signet-pdf/blob/main/SECURITY.md"
     },
     "require": {
-        "php": ">=8.4.1 <8.6",
+        "php": ">=8.4.1 <8.7",
         "ext-fileinfo": "*",
         "ext-gd": "*",
         "ext-json": "*",
