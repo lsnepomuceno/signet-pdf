@@ -265,6 +265,14 @@ jobs:
       # grammar. Pinned by commit: the releases carry no binaries, and the TSV
       # model lives in the same tree, so one SHA pins tool and grammar together.
       # See docs/decisions/0037-what-we-write-against-the-grammar.md.
+      #
+      # **`-include cstdint` is what keeps a pinned commit buildable.** The
+      # argument parser vendored in TestGrammar/sarge declares `uint32_t`
+      # without including <cstdint>, and libstdc++ stopped pulling that header
+      # in transitively, so g++ 15 on the ubuntu-26.04 image fails the build at
+      # 3% with six errors in a file nobody here wrote. Forcing the header into
+      # every translation unit fixes it without editing somebody else's source,
+      # which would mean the SHA no longer describes what was built.
       - name: Install the Arlington PDF Model
         env:
           ARLINGTON_COMMIT: '9d75f6de8cdc3883d5519f83e804238329b9eb10'
@@ -274,7 +282,7 @@ jobs:
           cd /tmp/arlington
           git checkout --quiet "${ARLINGTON_COMMIT}"
           cd TestGrammar
-          cmake -B build -DPDFSDK_PDFIUM=ON -DCMAKE_BUILD_TYPE=Release .
+          cmake -B build -DPDFSDK_PDFIUM=ON -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_FLAGS='-include cstdint' .
           cmake --build build --config Release -j"$(nproc)"
           sudo cp bin/linux/TestGrammar /usr/local/bin/testgrammar
           sudo mkdir -p /opt/arlington

@@ -42,6 +42,36 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- **The Arlington PDF Model builds again on the runner image.** `ubuntu-latest`
+  advanced to ubuntu-26.04, which carries g++ 15, and the argument parser
+  vendored in the model's own `TestGrammar/sarge` declares `uint32_t` without
+  including `<cstdint>`. libstdc++ no longer pulls that header in transitively,
+  so the step died at 3% with six errors in a file nobody here wrote, and both
+  test legs stopped before running a test. The step last built on 2026-10-28 and
+  was red from 2026-12-06.
+
+  Fixed with `-DCMAKE_CXX_FLAGS='-include cstdint'`, which is what
+  `.docker/Dockerfile` has carried all along for the same reason on Alpine.
+  Editing the vendored source was the alternative and is worse: the commit is
+  pinned so that one SHA describes both the tool and the grammar, and a patched
+  checkout makes the SHA describe neither.
+
+  The same step in `.github/workflows/mutation.yml` had the same defect and
+  reported success through all of it, because main had not moved since the last
+  score and the legs were skipping. Nothing in the package changes. This is the
+  build.
+
+- **PHPStan 2.4 no longer fails the build.** The LZW table in
+  `Support\PdfFilters` feeds itself, since an entry is built from the previous
+  entry and the previous entry was read out of the table, so there is no first
+  write to infer the element type from. 2.4.0 resolves that cycle to `mixed` and
+  reported `binaryOp.invalid` and `offsetAccess.nonOffsetAccessible` on the
+  decoder, red on 2026-12-06, the first run to resolve it after its release two
+  days earlier. The type the table has always held is now declared.
+
+  Nothing in the package changes, and this is the second time a PHPStan minor
+  has cost a build: see the entry below. This is the build.
+
 - **PHPStan 2.3 no longer fails the build.** It reads the in-place scaling of
   the sRGB matrix in `Support\SrgbProfile::rgbToXyz()` as a write that may leave
   a row's keys missing, and reported every pull request red on
