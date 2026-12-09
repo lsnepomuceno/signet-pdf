@@ -25,6 +25,42 @@
     <dss.version>6.5</dss.version>
   </properties>
 
+  <!--
+    **Both plugins are pinned, and the reason is a failure rather than tidiness.**
+
+    `mvn dependency:copy-dependencies` names the plugin by its prefix, and
+    resolving a prefix means fetching the plugin-group metadata from Maven
+    Central on every run. That fetch failed twice on 2026-12-09, on two
+    different jobs, as
+
+      No plugin found for prefix 'dependency' in the current project and in
+      the plugin groups
+
+    which reads like a missing plugin and is a network error. Maven looks in
+    the project before it looks at the groups, so declaring the plugin here
+    removes the fetch entirely.
+
+    The version then has to be written down, which is the point: the comment at
+    the top of this file says every instrument is pinned, and these two were
+    the exception. The compiler plugin came from whichever Maven the runner
+    carried, and that is a second thing deciding how the witness is built.
+  -->
+  <build>
+    <plugins>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-dependency-plugin</artifactId>
+        <version>3.11.0</version>
+      </plugin>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-compiler-plugin</artifactId>
+        <!-- The 3 line: 4.0.0 is still in beta at the time of writing. -->
+        <version>3.16.0</version>
+      </plugin>
+    </plugins>
+  </build>
+
   <dependencies>
     <dependency>
       <groupId>eu.europa.ec.joinup.sd-dss</groupId>
