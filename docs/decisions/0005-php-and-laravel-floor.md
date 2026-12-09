@@ -94,7 +94,14 @@ decided 8.4 was the test stack rather than the ceiling, and nothing in that
 stack has dropped 8.4. The ceiling is the cheap half: a version is supported
 when CI runs the suite on it, which is now measured rather than declared.
 
-Two costs that the version strings do not show, both found while validating it:
+Three costs that the version strings do not show, all found while validating it
+rather than while declaring it:
+
+- **`ext-mbstring` is no longer in the official images.** They are configured
+  with `--enable-mbstring` up to 8.5 and the 8.6 ones are not, and the package
+  requires it, so the whole toolchain stops at the platform check. That is the
+  one of the three a reader can hit without using `.docker/` at all, which is
+  why [Getting started](../guide/getting-started.md) names it.
 
 - **The two PECL extensions the development image installs have no release that
   builds on 8.6.** pcov 1.0.12 fails on a change to `INI_STR` and imagick 3.8.1

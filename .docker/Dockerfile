@@ -46,6 +46,16 @@ RUN set -eux; \
         apk add --no-cache \
             git unzip libzip-dev libpng-dev libjpeg-turbo-dev freetype-dev \
             imagemagick imagemagick-dev qpdf $PHPIZE_DEPS; \
+        # **mbstring is compiled into the images up to 8.5 and is not in 8.6.**
+        # The package requires it, so on 8.6 the whole toolchain stops at the
+        # platform check: Pint is a Box phar and refuses to start, which is
+        # where this surfaced. Installed only when it is missing, because
+        # installing an extension the build already carries makes PHP warn on
+        # every startup, and `phpunit.xml` turns a warning into a failure.
+        if ! php -m | grep -qix mbstring; then \
+            apk add --no-cache oniguruma-dev; \
+            docker-php-ext-install -j"$(nproc)" mbstring; \
+        fi; \
         docker-php-ext-configure gd --with-freetype --with-jpeg; \
         docker-php-ext-install -j"$(nproc)" gd zip bcmath; \
         git clone --quiet https://github.com/krakjoe/pcov.git /tmp/pcov; \
@@ -67,7 +77,8 @@ RUN set -eux; \
         apk del $PHPIZE_DEPS; \
         rm -rf /tmp/pcov /tmp/imagick /tmp/pear; \
         php -m | grep -qx pcov; \
-        php -m | grep -qx imagick
+        php -m | grep -qx imagick; \
+        php -m | grep -qix mbstring
 
 # Static analysis needs far more than the 128M CLI default.
 RUN printf 'memory_limit = 1G\n' > /usr/local/etc/php/conf.d/zz-dev.ini

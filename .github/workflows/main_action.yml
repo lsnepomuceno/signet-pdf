@@ -152,8 +152,8 @@ jobs:
         uses: actions/cache@v4
         with:
           path: /tmp/apt-packages
-          # matrix.php is in the key so the two legs cannot race to save the
-          # same entry. Two small caches beat a warning nobody reads.
+          # matrix.php is in the key so the legs cannot race to save the same
+          # entry. One small cache per leg beats a warning nobody reads.
           key: apt-qpdf-poppler-${{ env.ImageOS }}-${{ env.ImageVersion }}-php${{ matrix.php }}-v1
 
       - name: Install qpdf and poppler

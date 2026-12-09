@@ -34,11 +34,21 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   than only on 8.6. The service also takes the `nts` tag, because `cli` became
   the threaded build at 8.6 and the gates are measured on the non-threaded one.
 
+  **`ext-mbstring` is the one a reader may actually hit.** The official images
+  are configured with `--enable-mbstring` up to 8.5 and the 8.6 ones are not,
+  so an image that carried it for years arrives at 8.6 without it, and the
+  package requires it. `composer install` refuses on the platform check and
+  names it, which is the good case; Pint is a Box phar and refuses to start,
+  which is where this surfaced. The image installs it when it is missing, and
+  [Getting started](docs/guide/getting-started.md) says so for anybody running
+  8.6 somewhere else.
+
   None of this reached CI, which installs patched builds of its own through
-  setup-php: its 8.6 leg reports both extensions enabled while the image here
-  could not be built at all. A version is supported when the suite runs on it
-  in both places, which is why the local reproduction is measured rather than
-  assumed ([0005](docs/decisions/0005-php-and-laravel-floor.md)).
+  setup-php and lists `mbstring` explicitly: its 8.6 leg reports both extensions
+  enabled while the image here could not be built at all. A version is supported
+  when the suite runs on it in both places, which is why the local reproduction
+  is measured rather than assumed
+  ([0005](docs/decisions/0005-php-and-laravel-floor.md)).
 
 ### Fixed
 
