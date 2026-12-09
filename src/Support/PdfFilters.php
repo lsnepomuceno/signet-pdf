@@ -368,6 +368,12 @@ final readonly class PdfFilters
      */
     private function lzw(string $data, bool $earlyChange): ?string
     {
+        // Annotated because the table feeds itself: an entry is built from the
+        // previous entry, which was read out of the table, so there is no first
+        // write for the analyser to infer the element type from. PHPStan 2.4.0
+        // resolves that cycle to `mixed` and reports the concatenation below as
+        // an error, where 2.3.1 did not.
+        /** @var array<int, string> $dictionary */
         $dictionary = [];
         $out = '';
         $previous = null;
