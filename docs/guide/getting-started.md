@@ -7,7 +7,7 @@ nothing to register.
 
 ## Requirements
 
-**PHP 8.4.1 to 8.5.** The floor is 8.4.1 rather than 8.4 because
+**PHP 8.4.1 to 8.6.** The floor is 8.4.1 rather than 8.4 because
 `symfony/process` 8.1.0 requires it, so a platform of 8.4.0 cannot resolve this
 package at all.
 

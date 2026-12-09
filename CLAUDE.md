@@ -55,6 +55,7 @@ qpdf and `pdfsig` live.
 docker compose -f .docker/compose.yaml run --rm php composer check
 docker compose -f .docker/compose.yaml run --rm php vendor/bin/pest
 docker compose -f .docker/compose.yaml run --rm php85 composer check
+docker compose -f .docker/compose.yaml run --rm php86 composer check
 ```
 
 ```bash

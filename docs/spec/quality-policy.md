@@ -15,8 +15,8 @@ The gates a change has to pass, and why each one is set where it is.
 | Layer | Tool | Gate |
 |---|---|---|
 | Formatting | `laravel/pint`, `per` preset | `pint --test` |
-| Static analysis | PHPStan 2 + Larastan 3 + strict-rules + deprecation-rules | `level: max`, **no baseline** |
-| Tests | Pest 5 | green on PHP 8.4 and 8.5 against Laravel 13 |
+| Static analysis | PHPStan 2 + strict-rules + deprecation-rules | `level: max`, **no baseline** |
+| Tests | Pest 5 | green on PHP 8.4, 8.5 and 8.6 |
 | Architecture | Pest Arch, `tests/Project/ArchTest.php` | rules as tests |
 | Specification | `tests/Project/SpecTest.php` | every cited section resolves |
 | Type coverage | `pest-plugin-type-coverage` | `--min=100` |
@@ -538,7 +538,7 @@ not.
 
 | Job | Runs |
 |---|---|
-| `PHP 8.4 / 8.5` | the suite, plus a second pass against a live timestamp authority |
+| `PHP 8.4 / 8.5 / 8.6` | the suite, plus a second pass against a live timestamp authority |
 | `Code style and static analysis` | Pint, dependency analyser, `composer.json` formatting, PHPStan |
 
 There is no framework axis. It was the second dimension of this matrix and the
@@ -805,17 +805,20 @@ concluding anything from a `pdfsig` failure on a multi-signature file.
 
 ## Development environment
 
-The local floor is PHP 8.4 and the matrix reaches 8.5, so version-specific work
+The local floor is PHP 8.4 and the matrix reaches 8.6, so version-specific work
 goes through `.docker/`:
 
 ```bash
-docker compose -f .docker/compose.yaml run --rm php85 composer check
+docker compose -f .docker/compose.yaml run --rm php86 composer check
 ```
 
-Services `php83`, `php` (8.4) and `php85`, each keeping `vendor/` in its own
-named volume so switching versions does not invalidate the other install. The
-image ships `openssl`, `gd`, `imagick` and **`pcov`**, the last required by
-coverage and mutation and absent from the official images.
+Services `php` (8.4), `php85` and `php86`, one per cell of the matrix, each
+keeping `vendor/` in its own named volume so switching versions does not
+invalidate the other install. The image ships `openssl`, `gd`, `imagick` and
+**`pcov`**, the last two built from a pinned commit rather than installed with
+`pecl`: the 8.6 images carry no `pecl` at all, and the newest release of each
+predates 8.6 and does not compile on it. The reasoning sits in
+`.docker/Dockerfile` beside the arguments that pin them.
 
 That volume **masks the host `vendor/`**, which is why an IDE reports missing
 classes after a Docker-only install. Fix it with `composer install

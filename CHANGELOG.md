@@ -25,6 +25,21 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   suite passes with no deprecation, and the only failures are the tests that
   need `pyhanko`, `verapdf` or `imagick` on the machine, which CI provides.
 
+  **`.docker/` gained a `php86` service, so the new cell can be reproduced
+  locally**, and that took more than a version string. The 8.6 images carry no
+  `pecl`, PEAR having been dropped, and neither extension the image installs
+  through it has a release that builds on 8.6: pcov 1.0.12 fails on a change to
+  `INI_STR`, imagick 3.8.1 on the removal of `XtOffsetOf`. Both are fixed in
+  master, so the image builds them from a pinned commit, on every version rather
+  than only on 8.6. The service also takes the `nts` tag, because `cli` became
+  the threaded build at 8.6 and the gates are measured on the non-threaded one.
+
+  None of this reached CI, which installs patched builds of its own through
+  setup-php: its 8.6 leg reports both extensions enabled while the image here
+  could not be built at all. A version is supported when the suite runs on it
+  in both places, which is why the local reproduction is measured rather than
+  assumed ([0005](docs/decisions/0005-php-and-laravel-floor.md)).
+
 ### Fixed
 
 - **PHPStan 2.3 no longer fails the build.** It reads the in-place scaling of
