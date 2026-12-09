@@ -63,7 +63,7 @@ drifts away from the code it describes.
 
 | | |
 |---|---|
-| [docs/history/port-from-laravel-a1.md](docs/history/port-from-laravel-a1.md) | Where this package came from, at which commit, what changed on the way across, and **what has not caught up yet**. The only one of these three that is still maintained. |
+| [docs/history/port-from-laravel-a1.md](docs/history/port-from-laravel-a1.md) | Where this package came from, at which commit, what changed on the way across, and what deliberately stayed behind. Closed on 2026-09-12, when the other package was rebuilt on this one, so all three are now history rather than maintained. |
 | [docs/history/v2-modernization.md](docs/history/v2-modernization.md) | Where v1 stood, what the v2 plan proposed, and where the result diverged. Inherited. |
 | [docs/history/decision-log.md](docs/history/decision-log.md) | Questions that were put and when they were answered. Inherited. |
 
