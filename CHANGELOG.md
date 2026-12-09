@@ -16,6 +16,19 @@ consumers test their own signing paths with it.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [Unreleased]
+
+### Fixed
+
+- **The documentation gate now sees the two pages that live outside `docs/`.**
+  `docs/releases/changelog.md` and `docs/releases/upgrade.md` are each an
+  include of a file in the root, and the site reads CHANGELOG.md for the
+  version it prints on every page, but the workflow filtered its pull requests
+  to `docs/**`. So the gate skipped the one pull request that always rewrites a
+  page: a release. 3.1.0 ran five checks and built no site. Nothing a consumer
+  can see, and the next release will not be published on a build nobody
+  checked.
+
 ## [3.1.0] - 2026-12-09
 
 PHP 8.6, and nothing in the library's own behaviour. The constraint is now

@@ -939,6 +939,12 @@ compatibility table came to name a line that was no longer current
 4. **The tag**, which is the only thing pushed to the remote directly. Everything
    else arrives through a pull request.
 
+Steps 1 to 3 all build the site now, which they did not until 2026-12-09: the
+documentation workflow filtered its pull requests to `docs/**`, so a release
+moving only the changelog skipped the gate that validates the pages the
+changelog becomes. The filter names CHANGELOG.md and UPGRADE.md for that
+reason.
+
 The site documents **one** line at the root, the newest, and says so in a banner
 on every page.
 

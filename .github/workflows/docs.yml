@@ -29,6 +29,15 @@ name: Documentation
 # introduces, and a tag push introduces none, so a filtered workflow would
 # simply not run on the tag and the site would never publish. The build costs
 # about twenty seconds.
+#
+# The filter on `pull_request` names **two files outside `docs/`**, because two
+# files outside `docs/` are pages: `docs/releases/changelog.md` and
+# `docs/releases/upgrade.md` are each an `@include` of a file in the root, and
+# `docs/.vitepress/release.ts` reads CHANGELOG.md for the version printed at
+# the foot of every page. Without them the gate skipped exactly the pull
+# request that needs it most: a release moves the changelog and nothing else,
+# so #194 ran five checks and built no site, having rewritten the one file that
+# every page of it reads.
 
 on:
   push:
@@ -39,6 +48,8 @@ on:
     paths:
       - 'docs/**'
       - '.github/workflows/docs.yml'
+      - 'CHANGELOG.md'
+      - 'UPGRADE.md'
   workflow_dispatch:
 
 permissions:
