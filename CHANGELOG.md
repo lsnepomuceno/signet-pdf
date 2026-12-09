@@ -20,6 +20,16 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- **The policy witness keeps its jars, and retries the mirror.** The eight DSS
+  artefacts and their transitive tree are the same bytes on every run, so
+  `~/.m2/repository` is cached in CI, keyed on the POM that carries the
+  version. A warm repository touches no mirror at all, because every
+  dependency and both plugins are pinned releases. Maven also retries nothing
+  by default, which is wrong for the failure this workflow has already had
+  (#72): a mirror that answers slowly rather than failing consumes the whole
+  step. Three attempts now, in CI and in the image. A cache miss downloads
+  exactly as before. Development tooling only.
+
 - **The policy witness pins the two Maven plugins that build it.** Resolving
   `dependency:copy-dependencies` by its prefix means fetching plugin-group
   metadata from Maven Central on every run, and that fetch failed twice on

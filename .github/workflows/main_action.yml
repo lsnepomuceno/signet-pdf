@@ -318,18 +318,50 @@ jobs:
       # resolved here rather than committed, and pinned for the reason every
       # instrument is pinned.
       # See docs/decisions/0124-the-policy-digest-has-an-offline-witness.md.
+      # The jars are cached, for the same reason the .deb files above are: the
+      # eight DSS artefacts and their transitive tree are the same bytes on
+      # every run, and fetching them again is a network dependency that buys
+      # nothing. A warm repository makes the step touch no mirror at all,
+      # because every dependency and both plugins are pinned releases and Maven
+      # re-checks only snapshots and version ranges.
+      #
+      # Keyed on the POM, which carries the DSS version, so bumping either
+      # invalidates it. `matrix.php` is in the key for the reason it is in the
+      # one above: three legs run at once and would otherwise race to save the
+      # same entry. **A miss degrades to the download that was here before.**
+      - name: Restore the witness's jars
+        uses: actions/cache@v4
+        with:
+          path: ~/.m2/repository
+          key: dss-m2-${{ hashFiles('.docker/dss/pom.xml') }}-php${{ matrix.php }}-v1
+
       - name: Install EU DSS
+        timeout-minutes: 10
         env:
           DSS_VERSION: '6.5'
         run: |
           set -eux
           command -v mvn >/dev/null 2>&1 || sudo apt-get install -y --no-install-recommends maven
+
+          # A mirror that answers slowly rather than failing is the shape that
+          # already cost this workflow a job (#72), and Maven retries nothing by
+          # default. Three attempts, and `requestSentEnabled` so a request that
+          # was sent and then died is retried too.
+          #
+          # On the command line rather than in `MAVEN_ARGS`, which Maven only
+          # reads from 3.9 on, and the version here is whichever the runner
+          # image carries or apt installs.
+          retry=(
+            -Dmaven.wagon.http.retryHandler.count=3
+            -Dmaven.wagon.http.retryHandler.requestSentEnabled=true
+          )
+
           sudo mkdir -p /opt/dss
           sudo chown "$(id -u):$(id -g)" /opt/dss
           cd .docker/dss
-          mvn -q -B -Ddss.version="${DSS_VERSION}" \
+          mvn -q -B "${retry[@]}" -Ddss.version="${DSS_VERSION}" \
             dependency:copy-dependencies -DoutputDirectory=/opt/dss/lib
-          mvn -q -B -Ddss.version="${DSS_VERSION}" compile
+          mvn -q -B "${retry[@]}" -Ddss.version="${DSS_VERSION}" compile
           cp -r target/classes /opt/dss/classes
           printf '<configuration><root level="OFF"/></configuration>\n' > /opt/dss/logback.xml
           printf '%s\n' \
