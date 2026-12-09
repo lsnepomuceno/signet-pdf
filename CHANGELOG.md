@@ -20,6 +20,17 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- **The policy witness pins the two Maven plugins that build it.** Resolving
+  `dependency:copy-dependencies` by its prefix means fetching plugin-group
+  metadata from Maven Central on every run, and that fetch failed twice on
+  2026-12-09 on two different jobs, reporting `No plugin found for prefix
+  'dependency'`, which reads like a missing plugin and is a network error.
+  Maven looks in the project before the groups, so `.docker/dss/pom.xml`
+  declares the plugin and the fetch is gone. The compiler plugin is pinned
+  beside it, because until now it came from whichever Maven the runner carried.
+  Development tooling only
+  ([0124](docs/decisions/0124-the-policy-digest-has-an-offline-witness.md)).
+
 - **The documentation gate now sees the two pages that live outside `docs/`.**
   `docs/releases/changelog.md` and `docs/releases/upgrade.md` are each an
   include of a file in the root, and the site reads CHANGELOG.md for the
