@@ -238,12 +238,18 @@ ARG DSS_VERSION=6.5
 
 COPY .docker/dss /tmp/dss
 
+# The retry flags are the same two the workflow passes, and for the same
+# reason: Maven retries nothing by default, and a mirror that answers slowly
+# rather than failing consumes the whole step. They are written out rather than
+# read from `MAVEN_ARGS`, which Maven honours only from 3.9 on.
+ARG MVN_RETRY="-Dmaven.wagon.http.retryHandler.count=3 -Dmaven.wagon.http.retryHandler.requestSentEnabled=true"
+
 RUN set -eux; \
         apk add --no-cache --virtual .dss-build maven openjdk17-jdk; \
         cd /tmp/dss; \
-        mvn -q -B -Ddss.version="${DSS_VERSION}" \
+        mvn -q -B ${MVN_RETRY} -Ddss.version="${DSS_VERSION}" \
             dependency:copy-dependencies -DoutputDirectory=/opt/dss/lib; \
-        mvn -q -B -Ddss.version="${DSS_VERSION}" compile; \
+        mvn -q -B ${MVN_RETRY} -Ddss.version="${DSS_VERSION}" compile; \
         cp -r target/classes /opt/dss/classes; \
         printf '%s\n' \
             '<configuration><root level="OFF"/></configuration>' \
