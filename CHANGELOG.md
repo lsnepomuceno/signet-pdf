@@ -16,7 +16,16 @@ consumers test their own signing paths with it.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
-## [Unreleased]
+## [3.1.0] - 2026-12-09
+
+PHP 8.6, and nothing in the library's own behaviour. The constraint is now
+`>=8.4.1 <8.7`, the floor stays at 8.4.1, and the rest of the entries are build
+and CI repairs that no consumer could see from the outside.
+
+The one thing to read before moving a container to 8.6: the official images no
+longer carry `ext-mbstring`, which this package requires, so the platform check
+refuses the install until it is there
+([Getting started](docs/guide/getting-started.md)).
 
 ### Added
 
@@ -1400,7 +1409,8 @@ guarantee and an encryption envelope rather than a dependency.
   in `lsnepomuceno/laravel-a1-pdf-sign`, which remains a separate
   implementation rather than a consumer of this one.
 
-[Unreleased]: https://github.com/lsnepomuceno/signet-pdf/compare/3.0.0...HEAD
+[Unreleased]: https://github.com/lsnepomuceno/signet-pdf/compare/3.1.0...HEAD
+[3.1.0]: https://github.com/lsnepomuceno/signet-pdf/compare/3.0.0...3.1.0
 [3.0.0]: https://github.com/lsnepomuceno/signet-pdf/compare/2.0.1...3.0.0
 [2.0.1]: https://github.com/lsnepomuceno/signet-pdf/compare/2.0.0...2.0.1
 [2.0.0]: https://github.com/lsnepomuceno/signet-pdf/compare/1.0.1...2.0.0
