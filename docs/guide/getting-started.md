@@ -7,12 +7,19 @@ nothing to register.
 
 ## Requirements
 
-**PHP 8.4.1 to 8.5.** The floor is 8.4.1 rather than 8.4 because
+**PHP 8.4.1 to 8.6.** The floor is 8.4.1 rather than 8.4 because
 `symfony/process` 8.1.0 requires it, so a platform of 8.4.0 cannot resolve this
 package at all.
 
 **Seven extensions**, all of them commonly present: `ext-openssl`, `ext-sodium`,
 `ext-gd`, `ext-mbstring`, `ext-zlib`, `ext-fileinfo` and `ext-json`.
+
+**On PHP 8.6 in a container, check `ext-mbstring` first.** The official Docker
+images are configured with `--enable-mbstring` up to 8.5 and the 8.6 ones are
+not, measured on the 8.6.0 images published on 2026-12-08, so an image that
+carried it for years can arrive at 8.6 without it. `composer install` then
+refuses on the platform check and names the extension, which is the good case:
+a tool that ships as its own phar fails earlier and says less.
 
 **The `openssl` binary, for two things:** verifying signatures with the default
 verifier, and reading a legacy PFX. Signing needs neither.

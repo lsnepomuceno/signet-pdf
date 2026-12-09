@@ -3,15 +3,17 @@
 #   docker compose -f .docker/compose.yaml run --rm php   composer install
 #   docker compose -f .docker/compose.yaml run --rm php   vendor/bin/pest
 #   docker compose -f .docker/compose.yaml run --rm php85 composer check
+#   docker compose -f .docker/compose.yaml run --rm php86 composer check
 #
 # This is not an optional convenience. The package floor is PHP 8.4 and a
 # development host usually carries an older distribution PHP, so the container
 # is where the suite actually runs. Every verification instrument the gates
 # depend on (veraPDF, pyHanko, pdfsig, qpdf) lives in the image too.
 #
-# The `php` service (8.4 by default) covers day-to-day work; php85 covers the
-# other end of the matrix. Each service keeps `vendor/` in its own named volume
-# so switching PHP versions does not invalidate the other install.
+# The `php` service (8.4 by default) covers day-to-day work; php85 and php86
+# cover the rest of the matrix, so all three CI cells can be reproduced here.
+# Each service keeps `vendor/` in its own named volume so switching PHP versions
+# does not invalidate the other install.
 #
 # The project name is pinned. Compose derives it from the directory holding
 # this file, which is `.docker` here and `.docker` in laravel-a1-pdf-sign too,
@@ -54,6 +56,22 @@ services:
       - ../:/app
       - vendor-85:/app/vendor
 
+  php86:
+    <<: *php
+    build:
+      context: ..
+      dockerfile: .docker/Dockerfile
+      args:
+        PHP_VERSION: "8.6"
+        # `nts` rather than the `cli` the other two take, because at 8.6 the
+        # `cli` tag became the threaded build. The reasoning is in
+        # .docker/Dockerfile, at the argument itself.
+        PHP_TAG: "nts"
+    volumes:
+      - ../:/app
+      - vendor-86:/app/vendor
+
 volumes:
   vendor-84:
   vendor-85:
+  vendor-86:

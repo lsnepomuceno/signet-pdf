@@ -62,6 +62,7 @@ tool is missing skips, which `--fail-on-skipped` turns into a failure.
 ```bash
 docker compose -f .docker/compose.yaml run --rm php composer check
 docker compose -f .docker/compose.yaml run --rm php85 composer check
+docker compose -f .docker/compose.yaml run --rm php86 composer check
 ```
 
 `composer check` is exactly what CI runs: Pint in test mode, PHPStan at level
@@ -106,14 +107,19 @@ lives, and duplicating it means two things to keep in step.
 
 ### 6. Wait for the checks, then merge
 
-Four checks run, and all four must pass:
+Five checks run, and all five must pass:
 
 | Check | What it is |
 |---|---|
 | `PHP 8.4` | `composer check` on the floor version |
-| `PHP 8.5` | `composer check` on the next version |
+| `PHP 8.5` | `composer check` on the version in between |
+| `PHP 8.6` | `composer check` on the ceiling |
 | `Code style and static analysis` | Pint and PHPStan |
 | `Backward compatibility` | the BC checker against the released API |
+
+A change under `docs/` or to `.github/workflows/docs.yml` adds `Build the site`.
+`Publish to Pages` runs on a tag or a manual dispatch and never on a pull
+request, so it reads as skipped there.
 
 ```bash
 gh pr checks <number> --watch

@@ -1,7 +1,8 @@
 # 0005: PHP 8.4 and Laravel 13 as the floor
 
-**Status:** accepted, implemented. Revised once during the work: the first
-answer was Laravel 12.
+**Status:** accepted, implemented, and partly superseded on 2026-12-09 by the
+second outcome below: the floor stands, the ceiling is now 8.6. Revised once
+during the work as well: the first answer was Laravel 12.
 
 ## Context
 
@@ -79,3 +80,39 @@ installed one.
 
 The constraint is now `>=8.4.1 <8.6`. The Laravel package carries the same
 `>=8.4` and the same latent problem; it is worth checking there.
+
+## Outcome, 2026-12-09: the ceiling is 8.6, and the reason it moved came from outside
+
+The constraint is `>=8.4.1 <8.7` and the matrix is 8.4, 8.5 and 8.6. PHP 8.6.0
+was released on 2026-11-19, and `<8.6` makes `composer install` fail outright on
+it rather than merely declining to promise anything, which is what brought the
+request in: an application already on 8.6 was pinning this package through a
+`package` repository with the bound widened by hand.
+
+**The floor did not move, and the reasoning above is why it did not.** What
+decided 8.4 was the test stack rather than the ceiling, and nothing in that
+stack has dropped 8.4. The ceiling is the cheap half: a version is supported
+when CI runs the suite on it, which is now measured rather than declared.
+
+Three costs that the version strings do not show, all found while validating it
+rather than while declaring it:
+
+- **`ext-mbstring` is no longer in the official images.** They are configured
+  with `--enable-mbstring` up to 8.5 and the 8.6 ones are not, and the package
+  requires it, so the whole toolchain stops at the platform check. That is the
+  one of the three a reader can hit without using `.docker/` at all, which is
+  why [Getting started](../guide/getting-started.md) names it.
+
+- **The two PECL extensions the development image installs have no release that
+  builds on 8.6.** pcov 1.0.12 fails on a change to `INI_STR` and imagick 3.8.1
+  on the removal of `XtOffsetOf`. Both are fixed in master, so `.docker/` builds
+  them from a pinned commit. CI is unaffected, because setup-php installs
+  patched builds of its own, which is also why the gates were green on 8.6
+  while the image could not be built at all.
+- **The 8.6 images carry no `pecl`**, PEAR having been dropped, and `cli`
+  became the threaded build there, so the new service takes the `nts` tag to
+  stay the runtime CI measures.
+
+The Laravel package is still at `>=8.4.1 <8.6` and requires this one at `^3.0`,
+so it waits on a release of this package
+([#365](https://github.com/lsnepomuceno/laravel-a1-pdf-sign/issues/365)).

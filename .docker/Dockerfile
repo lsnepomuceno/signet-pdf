@@ -6,7 +6,34 @@
 # distribution PHP is usually older.
 ARG PHP_VERSION=8.4
 
-FROM php:${PHP_VERSION}-cli-alpine
+# **`cli` stopped meaning the same thing at 8.6.** It is the non-threaded build
+# up to 8.5 and the threaded one from 8.6, where the non-threaded build moved to
+# a tag of its own. CI is non-threaded on every version, so the suffix is a
+# build argument and `compose.yaml` passes `nts` for 8.6. An image that quietly
+# went threaded would be a different runtime from the one the gates are measured
+# against, which is the one thing this image exists to avoid.
+ARG PHP_TAG=cli
+
+FROM php:${PHP_VERSION}-${PHP_TAG}-alpine
+
+# **The two PECL extensions are built from a pinned commit rather than installed
+# with `pecl`, and both halves of that are forced.** The 8.6 images carry no
+# `pecl` at all, PEAR having been dropped, and the newest release of each
+# extension predates 8.6 and does not compile on it: pcov 1.0.12 fails on a
+# change to `INI_STR` and imagick 3.8.1 on the removal of `XtOffsetOf`
+# (Imagick/imagick#804 is open for exactly that). Both are fixed in master, so a
+# commit is what there is to install. CI is unaffected either way, because
+# setup-php installs patched builds of its own.
+#
+# One path for all three versions rather than `pecl` below 8.6 and a commit
+# above it: an image that installs an extension two different ways is an image
+# where a failure means reading the Dockerfile to find out which half ran.
+#
+# Measured 2026-12-09 on 8.6.0: the pcov tarball fails with
+# `initialization of 'char *' from 'int'`, and imagick with
+# `implicit declaration of function 'XtOffsetOf'`. Both commits build clean.
+ARG PCOV_COMMIT=3795c08561d69ca7f55f693492de59a65a6a182d
+ARG IMAGICK_COMMIT=892c82d3ae3cbdc88d7949e0bab089f64313ed86
 
 # openssl: PKCS#7 signing and PKCS#12 reading
 # gd / imagick: seal rendering (Intervention Image)
@@ -15,15 +42,43 @@ FROM php:${PHP_VERSION}-cli-alpine
 # qpdf: structural validation of what the revision writer emits. Unlike
 #       veraPDF it is C++ and a couple of megabytes, so it belongs in the
 #       everyday image (docs/spec/quality-policy.md).
-RUN apk add --no-cache \
-        git unzip libzip-dev libpng-dev libjpeg-turbo-dev freetype-dev \
-        imagemagick imagemagick-dev qpdf $PHPIZE_DEPS \
-    && docker-php-ext-configure gd --with-freetype --with-jpeg \
-    && docker-php-ext-install -j"$(nproc)" gd zip bcmath \
-    && pecl install pcov imagick \
-    && docker-php-ext-enable pcov imagick \
-    && apk del $PHPIZE_DEPS \
-    && rm -rf /tmp/pear
+RUN set -eux; \
+        apk add --no-cache \
+            git unzip libzip-dev libpng-dev libjpeg-turbo-dev freetype-dev \
+            imagemagick imagemagick-dev qpdf $PHPIZE_DEPS; \
+        # **mbstring is compiled into the images up to 8.5 and is not in 8.6.**
+        # The package requires it, so on 8.6 the whole toolchain stops at the
+        # platform check: Pint is a Box phar and refuses to start, which is
+        # where this surfaced. Installed only when it is missing, because
+        # installing an extension the build already carries makes PHP warn on
+        # every startup, and `phpunit.xml` turns a warning into a failure.
+        if ! php -m | grep -qix mbstring; then \
+            apk add --no-cache oniguruma-dev; \
+            docker-php-ext-install -j"$(nproc)" mbstring; \
+        fi; \
+        docker-php-ext-configure gd --with-freetype --with-jpeg; \
+        docker-php-ext-install -j"$(nproc)" gd zip bcmath; \
+        git clone --quiet https://github.com/krakjoe/pcov.git /tmp/pcov; \
+        cd /tmp/pcov; \
+        git checkout --quiet "${PCOV_COMMIT}"; \
+        phpize; \
+        ./configure; \
+        make -j"$(nproc)"; \
+        make install; \
+        git clone --quiet https://github.com/Imagick/imagick.git /tmp/imagick; \
+        cd /tmp/imagick; \
+        git checkout --quiet "${IMAGICK_COMMIT}"; \
+        phpize; \
+        ./configure; \
+        make -j"$(nproc)"; \
+        make install; \
+        cd /; \
+        docker-php-ext-enable pcov imagick; \
+        apk del $PHPIZE_DEPS; \
+        rm -rf /tmp/pcov /tmp/imagick /tmp/pear; \
+        php -m | grep -qx pcov; \
+        php -m | grep -qx imagick; \
+        php -m | grep -qix mbstring
 
 # Static analysis needs far more than the 128M CLI default.
 RUN printf 'memory_limit = 1G\n' > /usr/local/etc/php/conf.d/zz-dev.ini
