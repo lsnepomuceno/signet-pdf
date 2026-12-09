@@ -1,7 +1,7 @@
 # 0115: `laravel-a1-pdf-sign` is rebuilt on this package
 
-**Status:** accepted, and not yet carried out. The work is in the other
-repository.
+**Status:** accepted, and carried out in `laravel-a1-pdf-sign` 3.0.0, released
+2026-09-12. The outcome is below.
 
 ## Context
 
@@ -79,3 +79,38 @@ by teaching it the same XChaCha20-Poly1305 reader keyed off the same
 - This package's public API becomes that package's dependency surface, which
   raises the cost of changing it. `docs/spec/public-api.md` already says what
   that costs; it now costs a second package's release as well.
+
+## Outcome, 2026-09-12: it shipped as that package's 3.0.0
+
+The rebuild landed whole. 31 files are left there and 23 of them import
+`LSNepomuceno\Signet`: the service provider, the facade, six Artisan commands,
+a disk source and destination, a config factory, and `Adapters/` holding
+`ProcessRunner`, `SignatureTransport` and `Encrypter` implemented on the
+framework. Its changelog opens on the sentence this record was written to
+earn, "the release that stopped carrying its own engine".
+
+Three things the record did not get right, and they are worth reading before
+the next decision of this shape.
+
+**The interop regression was not fixed the way this record said it would be.**
+It expected that package to learn the `signet.v2.` reader. What happened
+instead is that it keeps writing the framework's envelope and injects
+`Adapters\IlluminateEncrypter` through `CertificateVault::using()`, so
+material written by its 2.x and by its 3.0 is one envelope and upgrading
+re-encrypts nothing. This package reads both, chosen by the key's length in
+`Certificates\CertificateVault::withKey()`, which is what makes that safe.
+The better answer was available because the seam was a contract rather than a
+class.
+
+**The adapter grew capabilities of its own**, which the record treats as a
+thinner package than it got: agent tooling with per-document authorisation and
+an MCP server live there now and have no counterpart here. "Becomes the service
+provider and the facade" undersold what a framework half is for.
+
+**The consequence about the dependency surface arrived faster than the words
+suggest.** It reads as a cost to keep in mind; it is a release gate. This
+package widened its PHP ceiling to `<8.7` in 3.1.0 on 2026-12-09, and that
+package could not accept PHP 8.6 until its lock moved to 3.1.0, because a lock
+pinning 3.0.0 pins `>=8.4.1 <8.6` with it. Its own constraint was never the
+thing holding it back. Any change here that a consumer has to be on a new
+version to use is two releases, in order.

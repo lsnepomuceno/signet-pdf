@@ -10,16 +10,21 @@ signs PDF files with A1/x509 certificates, PKCS#12 or PEM, and cryptographically
 verifies existing PDF signatures. Published on Packagist as
 `lsnepomuceno/signet-pdf`.
 
-**It was extracted from `lsnepomuceno/laravel-a1-pdf-sign`, which continues to
-exist and has not yet been rebuilt on top of this package.** Until it is, the
-two are separate implementations sharing a lineage, so a change here does not
-reach that one and core-side work there has to be brought across by hand:
-`docs/history/port-from-laravel-a1.md` records the baseline commit and the
-outstanding list. Read it before assuming a feature is missing on purpose.
+**It was extracted from `lsnepomuceno/laravel-a1-pdf-sign`, and that package
+was rebuilt on top of this one in its 3.0.0, released 2026-09-12**
+(docs/decisions/0115-laravel-a1-pdf-sign-is-rebuilt-on-this.md). The two are no
+longer parallel implementations: everything there that signs, validates or
+reads a certificate is this package now, and what is left is the Laravel half,
+the service provider, the facade, the Artisan commands and three contracts
+implemented on the framework.
 
-That is ending: the rebuild is decided
-(docs/decisions/0115-laravel-a1-pdf-sign-is-rebuilt-on-this.md), the work is in
-that repository, and nothing here blocks on it.
+Two things follow, and the second is the one that costs something. A fix here
+reaches those users through a release of this package, so
+`docs/history/port-from-laravel-a1.md` is a closed record of the extraction and
+not a list of outstanding work. And **this package's public API is now a second
+package's dependency surface**, so changing it costs that package a release
+too. The 3.1.0 and 8.6 pair is the worked example: that package could not
+accept PHP 8.6 until its lock moved here, whatever its own constraint said.
 
 The invariants are imported rather than summarised, so they are in context for
 every session instead of being a link someone has to decide to follow:
@@ -36,7 +41,7 @@ reference into it stops resolving:
 | `docs/spec/quality-policy.md` | the gates, and why each sits where it does |
 | `docs/spec/conventions.md` | how the code is written. **Read before writing a helper or a class constant** |
 | `docs/decisions/` | why the design is what it is: one numbered file per decision |
-| `docs/history/port-from-laravel-a1.md` | what came across, what did not, and what has not caught up |
+| `docs/history/port-from-laravel-a1.md` | what came across and what deliberately did not. Closed, and the record of a split that is over |
 
 `ARCHITECTURE.md` is the index. When you change behaviour that a decision record
 justifies, update that record's outcome section too.

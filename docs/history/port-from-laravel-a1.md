@@ -1,17 +1,20 @@
 # The port from laravel-a1-pdf-sign
 
 What this package was extracted from, at which commit, what changed on the way
-across, and what has not caught up yet.
+across, and what deliberately stayed behind.
 
-**This file is closing rather than being maintained.**
-`lsnepomuceno/laravel-a1-pdf-sign` is to be rebuilt on top of this package
-([0115](../decisions/0115-laravel-a1-pdf-sign-is-rebuilt-on-this.md)), which
-ends the hand-carrying this document exists to track: what is outstanding below
-is the last catch-up rather than the first of many.
+**This file is closed, not maintained.** `lsnepomuceno/laravel-a1-pdf-sign`
+was rebuilt on top of this package in its 3.0.0, released 2026-09-12
+([0115](../decisions/0115-laravel-a1-pdf-sign-is-rebuilt-on-this.md)), so the
+hand-carrying this document exists to track is over: that package requires this
+one and a fix here reaches it through a release.
 
-Until that rebuild happens the two remain parallel implementations sharing a
-lineage, so core-side work there still has to be brought here, and the baseline
-below is what a catch-up diffs against.
+What follows is the record of the extraction, kept because it is the only
+account of what came across and what was deliberately left behind. Read it to
+understand a difference between the two packages, not to plan a catch-up. The
+one thing worth carrying forward is the divergence table below: those are
+places where a reader comparing the two should expect the layouts not to
+match.
 
 ---
 
@@ -94,7 +97,9 @@ What deliberately did not, and why:
 
 ## Still outstanding
 
-Nothing core-side. The next synchronisation starts from `2.6.0`.
+Nothing, and there is no next synchronisation to start. The reconciliation
+above stopped at `2.6.0`, and 3.0.0 over there removed the core a later one
+would have diffed against.
 
 ## Where the layouts have deliberately diverged
 
@@ -113,7 +118,10 @@ The mapping in 0104 is what a diff of those eight files needs. Everything else
 still lines up.
 
 
-## How to catch up
+## How to catch up, and why nobody does any more
+
+**This section is spent.** It is kept for its last line, which is the argument
+the rebuild rests on.
 
 ```bash
 git -C ../laravel-a1-pdf-sign fetch --tags
@@ -124,3 +132,7 @@ git -C ../laravel-a1-pdf-sign diff 2.6.0..HEAD -- src tests
 Then update the baseline at the top of this file to whatever was reconciled,
 so the next diff starts where this one stopped. A baseline that is not moved
 forward is how a port turns into a fork.
+
+Run it today and the diff is the rebuild itself: there is no core over there to
+reconcile with. The last catch-up was the one recorded above, and it stopped at
+`2.6.0` because 3.0.0 made the next one unnecessary rather than overdue.
